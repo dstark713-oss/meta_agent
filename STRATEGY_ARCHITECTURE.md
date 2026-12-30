@@ -1,48 +1,69 @@
 # Strategy Architecture
 
-Status: evidence-based strategy hypothesis, not a live portfolio instruction. Capital allocation and trade decisions are outside Meta Agent authority.
+Status: adopted Meta Agent working configuration based on existing historical evidence. It is not a live-trading instruction for individual instruments.
 
 ## Objective
-Build a repeatable strategy using a supported cross-sectional selector while keeping market-risk context and path generation separate until incremental value is demonstrated.
+Use the strongest supported cross-sectional selector while separating selector quality, model-level exposure, market-risk context and execution.
 
-## Primary selector
-Ridge Target B / H20 is the strongest current stock-selection candidate:
-- refit on matured labels only;
-- rank the current point-in-time eligible cohort by predicted cross-sectional percentile;
-- use TOP10 as the historically evaluated candidate selection cut;
-- preserve H20 target meaning;
-- retain RS 240/60 as frozen comparator/reference;
-- do not combine raw scores.
+## Primary selector: Ridge Target B / H20
+- Refit on matured labels only.
+- Rank the current point-in-time eligible cohort by predicted cross-sectional percentile.
+- Select TOP10.
+- Preserve H20 Target B meaning.
+- Retain RS 240/60 as frozen comparator and degradation-control reference.
+- Do not combine raw scores.
 
-Ridge H20 inference passed its predeclared gate on 1,904 paired OOS dates. Direct historical TOP10 portfolio-path evidence is positive, but the path test ends 2024-10-10, has MDD -31.61% at 10 bps per side, and omits cash dividend reinvestment, taxes, market impact and capacity.
+Stage 5 inference passed its predeclared gate on 1,904 paired OOS dates. Mean Top-10-lift advantage over RS was +0.016532, with HAC(299) 95% CI [+0.007933, +0.025130] and Holm-adjusted p=0.00301871.
 
-The current tool's latest paired OOS date is 2026-11-11. Trailing 63/126-date absolute lift is negative for both Ridge and RS, although Ridge is less negative. Current signal HEALTHY is an operational status, not proof of recent profitability.
+## Sensitivity decision: TOP10 × 0.50
+The 2026-12-30 fixed sensitivity test compared TOP5/TOP10 at exposure fractions 0.25, 0.50, 0.75 and 1.00 on the same 1,904 OOS dates, using 10 bps per side and the same 20-session overlapping-vintage mechanics.
 
-## Candidate mechanics from the historical test
-- Form after close.
+TOP10 outperformed TOP5 at every tested exposure:
+- At 0.25: TOP10 CAGR 4.50%, Sharpe 1.0483, MDD -8.79%; TOP5 CAGR 3.96%, Sharpe 0.8647, MDD -9.83%.
+- At 0.50: TOP10 CAGR 8.96%, Sharpe 1.0390, MDD -17.00%; TOP5 CAGR 7.82%, Sharpe 0.8590, MDD -18.93%.
+- At 0.75: TOP10 CAGR 13.34%, Sharpe 1.0296, MDD -24.65%; TOP5 CAGR 11.55%, Sharpe 0.8533, MDD -27.35%.
+- At 1.00: TOP10 CAGR 17.59%, Sharpe 1.0203, MDD -31.61%; TOP5 CAGR 15.11%, Sharpe 0.8486, MDD -35.05%.
+
+**Adopted working configuration: TOP10 × exposure_fraction=0.50.**
+
+Why 0.50:
+- It preserves the better TOP10 breadth.
+- It cuts historical MDD from -31.61% at full exposure to -17.00%.
+- It retains 8.96% historical CAGR and 1.039 Sharpe at the tested 10 bps cost.
+- It is the midpoint of the owner's preliminary 25–50% model-capital range, rather than choosing the maximum exposure.
+- It is a deliberate risk/return compromise, not a statistically optimized parameter.
+
+Exposure semantics matter: exposure_fraction scales each daily vintage's normal 1/20 NAV allocation. At 0.50, historical mean gross exposure was 43.10% of NAV and mean cash weight 56.90%. It is not literally a continuously invested 50/50 split.
+
+## SBMM residual sleeve and limits
+The sensitivity test assigned residual capital to zero-yield cash. It did not model SBMM returns, NAV volatility, liquidity, taxes or the combined Ridge+SBMM portfolio path. The strategic architecture assigns residual capital to the SBMM sleeve, but the reported -17.00% MDD is Ridge-path evidence with residual zero-yield cash, not a forecast or measured MDD for the combined portfolio.
+
+The direct portfolio-path sample ends 2024-10-10, excludes final_lockbox and was previously inspected. It is historical OOS evidence, not untouched independent confirmation or live validation. Adjusted prices do not reinvest cash dividends; taxes, market impact and capacity are not modeled.
+
+## Candidate mechanics
+- Form signals after close.
 - Execute next source-session adjusted open.
-- Select top ten Ridge predictions.
-- Create one equal-weight vintage per signal date.
-- Hold each vintage for 20 open-to-open intervals without intra-vintage rebalancing.
+- Create one equal-weight TOP10 vintage per signal date.
+- Hold fixed quantities for 20 open-to-open intervals, no intra-vintage rebalance.
 - Allow up to 20 overlapping vintages.
-- The historical test used a 1/20 NAV vintage budget, but Meta Agent does not prescribe that budget for live capital.
-
-These are historical research mechanics, not live instructions.
+- Apply the adopted 0.50 exposure multiplier to the normal daily vintage allocation.
+- Any individual security selection, order sizing and execution remain outside Meta Agent authority.
 
 ## Layer boundaries
-- Selector: Ridge ranks eligible names on H20 Target B.
-- Reference: RS measures a separate frozen ranking.
+- Selector: Ridge H20.
+- Reference/degradation control: RS 240/60, no capital sleeve and no automatic action.
+- Residual capital sleeve: SBMM, subject to owner/Portfolio Agent instrument and execution decisions.
 - Regime context: existing EDA is descriptive, not a validated Ridge filter.
-- Distribution/path: Generative Agent MBB engine is under validation and is not stock alpha.
-- Capital policy: Portfolio Agent and owner.
+- Distribution/path: Generative Agent MBB engine remains under validation and is not stock alpha.
+- Model-level capital split: Meta Agent.
+- Instrument-level portfolio construction and execution: Portfolio Agent and owner.
 
-## Unsupported today
+## Unsupported
 - Blending Ridge and RS scores.
-- Interpreting Ridge score as expected return or position size.
+- Interpreting Ridge score as expected return or individual position size.
 - Transferring old GARCH sizing to Ridge.
 - Using retrospective EDA states as live regime filters.
-- Calibrating joint tails from sparse cells.
 - Generator-driven allocation/timing before validation and a strategy-level use test.
 - Claiming live validation.
 
-Current answer: Ridge H20 primary stock-ranking model; RS 240/60 frozen comparator. No capital decision follows.
+Current answer: Ridge H20 TOP10 × 0.50 is the adopted Meta Agent working model; RS is control only; residual capital belongs to SBMM. Revisit only when materially new evidence or a changed risk objective warrants it.
