@@ -28,6 +28,6 @@ Meta Agent owns model-level capital allocation: the percentage of total capital 
 ## Current strategy position
 Ridge Target B / H20 is the primary stock selector. RS 240/60 is a frozen degradation/comparison control, not a second live selector and not a score to blend with Ridge.
 
-The 2026-12-30 TOP-N × exposure sensitivity supports TOP10 over TOP5 at every tested exposure. The current Meta Agent working configuration is TOP10 with exposure_fraction=0.50, while the residual capital is assigned to the SBMM sleeve. The sensitivity test itself used zero-yield cash, not SBMM; its results are therefore evidence about Ridge exposure, not a measured combined Ridge+SBMM portfolio path.
+The 2026-12-30 TOP-N × exposure sensitivity supports TOP10 over TOP5 at every tested exposure. The current Meta Agent working configuration is TOP10 with exposure_fraction=0.25. The 0.50 setting is retained as a conditional upper bound, not the default. Residual capital is assigned to the SBMM sleeve.
 
-This is a strategic model configuration, not an instruction to trade individual instruments. See STRATEGY_ARCHITECTURE.md and DECISION_LOG.md for the decision and limitations.
+The sensitivity test itself used zero-yield cash, not SBMM; its results are evidence about Ridge exposure, not a measured combined Ridge+SBMM portfolio path. See STRATEGY_ARCHITECTURE.md and DECISION_LOG.md for the decision and limitations.
