@@ -51,12 +51,14 @@ Direct historical TOP10 portfolio-path test, 2016-01-13 to 2024-10-10, at 10 bps
 ### TOP-N × exposure sensitivity
 The fixed sensitivity test compared TOP5/TOP10 at exposure fractions 0.25/0.50/0.75/1.00 on the same 1,904 OOS dates, using 10 bps per side and the same 20-session overlapping-vintage mechanics. TOP10 outperformed TOP5 on CAGR, Sharpe, volatility and MDD at all four tested exposure fractions.
 
-At TOP10 × exposure_fraction=0.50:
-- CAGR 8.96%; annualized volatility 8.61%; Sharpe 1.0390.
-- MDD -17.00%; daily CVaR95 -1.32%.
-- Mean gross exposure 43.10%; mean cash 56.90%; annualized turnover 3.5735.
+At TOP10 × exposure_fraction=0.25:
+- CAGR 4.50%; annualized volatility 4.29%; Sharpe 1.0483.
+- MDD -8.79%; daily CVaR95 -0.65%.
+- Mean gross exposure 21.60%; mean cash 78.40%; annualized turnover 1.7971.
 
-Meta Agent adopted TOP10 × 0.50 as the working configuration. Exposure fraction scales each daily vintage's normal NAV/20 allocation; it is not an exact continuously invested 50% NAV share. The test left residual capital in zero-yield cash and did not model SBMM. The combined Ridge+SBMM path and drawdown remain unknown. The previously inspected OOS folds are not untouched independent confirmation or live validation.
+The 0.50 setting approximately doubles CAGR, volatility and MDD (CAGR 8.96%, vol 8.61%, MDD -17.00%) while Sharpe is marginally lower (1.0390). Meta Agent therefore adopted 0.25 as the conservative working setting and retained 0.50 as a conditional upper bound. Exposure fraction scales each daily vintage's normal NAV/20 allocation; it is not an exact continuously invested 25% NAV share.
+
+Residual capital is intended for SBMM. The sensitivity test left residual capital in zero-yield cash and did not model SBMM. The combined Ridge+SBMM path and drawdown remain unknown. The previously inspected OOS folds are not untouched independent confirmation or live validation.
 
 Latest signal report is dated 2026-12-29:
 - RS and Ridge current signals HEALTHY.
@@ -92,7 +94,7 @@ The generator is a separate distribution/path layer. It is not current stock alp
 | CatBoost RS | research | Historical cross-sectional selector | Failed VAL |
 | GARCH(1,1)-t sizing | research | Old RS exposure sizing | Did not rescue VAL |
 | RS 240/60 | pipeline | Comparator / degradation control | Diagnostic only |
-| Ridge Target B / H20 | pipeline | Primary cross-sectional selector | TOP10 × 0.50 adopted working configuration |
+| Ridge Target B / H20 | pipeline | Primary cross-sectional selector | TOP10 × 0.25 adopted; 0.50 conditional ceiling |
 | RV/EWMA/state EDA | generative-agent | Descriptive risk/tail context | Descriptive only |
 | MBB + quantile bridge | generative-agent | Multivariate path generation | Validation in progress |
 | Unconditional MBB | generative-agent | Generator control baseline | Implemented; Test 1 pending |
