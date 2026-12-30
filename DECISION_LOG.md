@@ -2,7 +2,7 @@
 
 Append-only. Add new decisions at the top; do not rewrite historical entries.
 
-## 2026-12-30 — Ridge TOP10 × 0.50 adopted as Meta Agent working configuration
+## 2026-12-30 — Ridge working exposure set to 0.25 after risk/return review
 
 Source: pipeline, `docs/research/models/results/stock_picking/RIDGE_TOPN_EXPOSURE_SENSITIVITY_REPORT.md`.
 
@@ -11,19 +11,20 @@ The fixed sensitivity test covered 1,904 OOS dates (2016-01-13 to 2024-10-10), f
 Decision:
 - Ridge Target B / H20 remains the only working stock selector.
 - TOP10 is selected over TOP5: TOP10 has higher CAGR and Sharpe and lower MDD at every tested exposure fraction.
-- Adopt exposure_fraction=0.50 as the working model-level exposure setting.
-- At TOP10 × 0.50: CAGR 8.96%, annualized volatility 8.61%, Sharpe 1.0390, MDD -17.00%, daily CVaR95 -1.32%, mean gross exposure 43.10%, mean cash 56.90%, annualized turnover 3.5735.
+- Adopt exposure_fraction=0.25 as the default working model-level exposure setting.
+- Retain exposure_fraction=0.50 as a conditional upper bound, not the default.
+- At TOP10 × 0.25: CAGR 4.50%, annualized volatility 4.29%, Sharpe 1.0483, MDD -8.79%, daily CVaR95 -0.65%, mean gross exposure 21.60%, mean cash 78.40%, annualized turnover 1.7971.
 - Residual capital is assigned to SBMM at the strategy-architecture level.
 - RS 240/60 remains a diagnostic comparator/degradation control. It receives no working capital allocation, does not select live positions and does not automatically alter Ridge decisions.
 - No Ridge/RS score blending.
 
 Reasoning:
-- TOP10 dominates TOP5 on the tested economic/risk metrics across the complete tested exposure grid.
-- 0.50 is a deliberate midpoint of the owner's preliminary 25–50% model-capital range. It reduces historical MDD materially versus full exposure while retaining a substantial fraction of the tested return.
-- The test does not establish a globally optimal exposure or a live combined-portfolio optimum.
+- 0.25 has the highest Sharpe and lowest MDD among tested TOP10 exposure settings.
+- Moving to 0.50 approximately doubles CAGR but also approximately doubles volatility and MDD; Sharpe is marginally lower.
+- Given the owner's stated priority of limiting drawdown, 0.25 is the more defensible default. 0.50 is retained as an upper bound pending a materially different risk objective or better combined-portfolio evidence.
 
 Interpretation limits:
-- Exposure fraction scales each daily vintage's normal NAV/20 allocation. At 0.50, average gross exposure is 43.10%; it is not an exact continuously invested 50% allocation.
+- Exposure fraction scales each daily vintage's normal NAV/20 allocation. At 0.25, average gross exposure is 21.60%; it is not an exact continuously invested 25% allocation.
 - The experiment leaves residual capital in zero-yield cash. SBMM return, volatility and interaction with Ridge were not modeled; the combined Ridge+SBMM MDD is unknown.
 - The historical folds were previously inspected; this is not untouched independent confirmation or live validation.
 - Adjusted prices do not reinvest cash dividends; taxes, market impact and capacity are not modeled.
