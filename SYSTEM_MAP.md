@@ -3,7 +3,7 @@
 Snapshot: 2026-12-30. Source branches inspected: main.
 
 ## Repository topology
-- meta_agent: strategy architecture and research direction.
+- meta_agent: strategy architecture, model-level capital allocation and research direction.
 - research: historical MOEX stock-selection / GARCH experiment.
 - pipeline: current RS and Ridge cross-sectional stock selector.
 - generative-agent: multi-asset scenario generation and distribution research.
@@ -32,6 +32,7 @@ Key files:
 - docs/research/models/results/stock_picking/LEVEL1_STAGE5_INFERENCE_REVIEW.md
 - docs/research/models/RIDGE_H20_PORTFOLIO_TEST_DESIGN_01.md
 - docs/research/models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md
+- docs/research/models/results/stock_picking/RIDGE_TOPN_EXPOSURE_SENSITIVITY_REPORT.md
 - docs/research/RESEARCH_JOURNAL.md
 - scripts/experiments/stock_picking/
 - scripts/tools/01_rs_ru_stocks/
@@ -46,6 +47,16 @@ Stage 5 inference, 1,904 paired OOS dates from wf1–wf4, excluding the previous
 H60 did not pass the multiplicity-adjusted gate. No feature family passed the separate 72-test corrected gate.
 
 Direct historical TOP10 portfolio-path test, 2016-01-13 to 2024-10-10, at 10 bps per side: CAGR 17.59%, annualized volatility 17.37%, Sharpe 1.0203, MDD -31.61%. This is evidence for one historical implementation, not live proof. Cash dividends were not reinvested; taxes, market impact and capacity were not modeled.
+
+### TOP-N × exposure sensitivity
+The fixed sensitivity test compared TOP5/TOP10 at exposure fractions 0.25/0.50/0.75/1.00 on the same 1,904 OOS dates, using 10 bps per side and the same 20-session overlapping-vintage mechanics. TOP10 outperformed TOP5 on CAGR, Sharpe, volatility and MDD at all four tested exposure fractions.
+
+At TOP10 × exposure_fraction=0.50:
+- CAGR 8.96%; annualized volatility 8.61%; Sharpe 1.0390.
+- MDD -17.00%; daily CVaR95 -1.32%.
+- Mean gross exposure 43.10%; mean cash 56.90%; annualized turnover 3.5735.
+
+Meta Agent adopted TOP10 × 0.50 as the working configuration. Exposure fraction scales each daily vintage's normal NAV/20 allocation; it is not an exact continuously invested 50% NAV share. The test left residual capital in zero-yield cash and did not model SBMM. The combined Ridge+SBMM path and drawdown remain unknown. The previously inspected OOS folds are not untouched independent confirmation or live validation.
 
 Latest signal report is dated 2026-12-29:
 - RS and Ridge current signals HEALTHY.
@@ -80,11 +91,11 @@ The generator is a separate distribution/path layer. It is not current stock alp
 |---|---|---|---|
 | CatBoost RS | research | Historical cross-sectional selector | Failed VAL |
 | GARCH(1,1)-t sizing | research | Old RS exposure sizing | Did not rescue VAL |
-| RS 240/60 | pipeline | Frozen comparator/reference | Current reference |
-| Ridge Target B / H20 | pipeline | Cross-sectional rank selector | Supported candidate |
+| RS 240/60 | pipeline | Comparator / degradation control | Diagnostic only |
+| Ridge Target B / H20 | pipeline | Primary cross-sectional selector | TOP10 × 0.50 adopted working configuration |
 | RV/EWMA/state EDA | generative-agent | Descriptive risk/tail context | Descriptive only |
 | MBB + quantile bridge | generative-agent | Multivariate path generation | Validation in progress |
 | Unconditional MBB | generative-agent | Generator control baseline | Implemented; Test 1 pending |
 
 ## Authority
-Meta Agent writes only to meta_agent. Research Agent owns research execution. Pipeline owns selector research/tooling. Generative Agent owns generator research. Portfolio Agent and owner own capital decisions.
+Meta Agent writes only to meta_agent and owns model architecture, model-level capital allocation and research priorities. Research Agent owns research execution. Pipeline owns selector research/tooling. Generative Agent owns generator research. Portfolio Agent and owner retain instrument-level portfolio construction and execution.
