@@ -12,7 +12,7 @@ Meta Agent owns model-level capital allocation: the percentage of total capital 
 
 | Repository | Purpose | Meta Agent access |
 |---|---|---|
-| meta_agent | Strategy architecture, model registry, strategic decisions | Read/write |
+| meta_agent | Strategy architecture, model registry, strategic decisions and knowledge base | Read/write |
 | research | Historical stock-selection and GARCH research | Read-only |
 | pipeline | Current RS 240/60 and Ridge H20 selector | Read-only |
 | generative-agent | Multi-asset scenario generation and distribution research | Read-only |
@@ -22,8 +22,14 @@ Meta Agent owns model-level capital allocation: the percentage of total capital 
 2. SYSTEM_MAP.md
 3. MODEL_REGISTRY.md
 4. STRATEGY_ARCHITECTURE.md
-5. RESEARCH_PRIORITIES.md
-6. DECISION_LOG.md
+5. [Knowledge Base](knowledge/README.md)
+6. RESEARCH_PRIORITIES.md
+7. DECISION_LOG.md
+
+## Knowledge Base
+The `knowledge/` directory contains source-linked Markdown research on internal experiments, Russian and US equity-market history, crypto-market risk (BTC, ETH, SOL, TRX, XRP), portfolio allocation, risk management, selected literature and open evidence gaps.
+
+It is a curated reference library, not a live signal, a RAG system or a substitute for research validation. Descriptive evidence, predictive evidence, portfolio evidence and adopted decisions are explicitly separated.
 
 ## Current strategy position
 Ridge Target B / H20 is the primary stock selector. RS 240/60 is a frozen degradation/comparison control, not a second live selector and not a score to blend with Ridge.
